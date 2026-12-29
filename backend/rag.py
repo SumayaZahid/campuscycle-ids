@@ -30,7 +30,7 @@ Question: {question}"""
 
 if __name__ == "__main__":
     while True:
-        q = input("\nSawal (band karne ke liye exit): ")
+        q = input("\nQuestion (type exit to quit): ")
         if q == "exit":
             break
         answer, sources = ask(q)
