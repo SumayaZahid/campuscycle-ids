@@ -1,5 +1,5 @@
 .env
-__paycache__/
+__pycache__/
 *.pyc
 node_modules/
 data/raw/
