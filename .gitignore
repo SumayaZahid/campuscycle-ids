@@ -4,3 +4,5 @@ __paycache__/
 node_modules/
 data/raw/
 .ipynb_checkpoints/
+.venv/
+.env
