@@ -1,0 +1,6 @@
+.env
+__paycache__/
+*.pyc
+node_modules/
+data/raw/
+.ipynb_checkpoints/
