@@ -1,0 +1,255 @@
+import { useEffect, useState } from "react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
+import { fetchSummary, predictDemand, askAssistant } from "./api";
+import "./App.css";
+
+export default function App() {
+  const [filters, setFilters] = useState({
+    season: "",
+    weather: "",
+    workingday: "",
+    start_date: "",
+    end_date: "",
+  });
+
+  const [summary, setSummary] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState("");
+
+  const [simInput, setSimInput] = useState({
+    hr: 8,
+    temp: 0.5,
+    hum: 0.6,
+    windspeed: 0.2,
+    workingday: 1,
+  });
+  const [prediction, setPrediction] = useState(null);
+  const [simError, setSimError] = useState("");
+
+  const [question, setQuestion] = useState("");
+  const [chatReply, setChatReply] = useState(null);
+  const [chatError, setChatError] = useState("");
+
+  async function loadDashboard(nextFilters = filters) {
+    setLoadingSummary(true);
+    setSummaryError("");
+    try {
+      const data = await fetchSummary(nextFilters);
+      setSummary(data);
+    } catch (err) {
+      setSummaryError(err.message);
+    } finally {
+      setLoadingSummary(false);
+    }
+  }
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  async function handlePredict(e) {
+    e.preventDefault();
+    setSimError("");
+    try {
+      const data = await predictDemand({
+        hr: Number(simInput.hr),
+        temp: Number(simInput.temp),
+        hum: Number(simInput.hum),
+        windspeed: Number(simInput.windspeed),
+        workingday: Number(simInput.workingday),
+      });
+      setPrediction(data);
+    } catch (err) {
+      setSimError(err.message);
+    }
+  }
+
+  async function handleChat(e) {
+    e.preventDefault();
+    if (!question.trim()) return;
+    setChatError("");
+    try {
+      const data = await askAssistant(question.trim());
+      setChatReply(data);
+    } catch (err) {
+      setChatError(err.message);
+    }
+  }
+
+  const kpis = summary?.kpis || {};
+  const series = summary?.series || [];
+  const rows = summary?.records || [];
+
+  return (
+    <div style={{ maxWidth: 1100, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
+      <h1>CampusCycle Dashboard</h1>
+
+      <section style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
+        <select
+          value={filters.season}
+          onChange={(e) => setFilters({ ...filters, season: e.target.value })}
+        >
+          <option value="">All Seasons</option>
+          <option value="1">Spring</option>
+          <option value="2">Summer</option>
+          <option value="3">Fall</option>
+          <option value="4">Winter</option>
+        </select>
+
+        <select
+          value={filters.workingday}
+          onChange={(e) => setFilters({ ...filters, workingday: e.target.value })}
+        >
+          <option value="">All Days</option>
+          <option value="1">Working Day</option>
+          <option value="0">Weekend / Holiday</option>
+        </select>
+
+        <input
+          type="date"
+          value={filters.start_date}
+          onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
+        />
+        <input
+          type="date"
+          value={filters.end_date}
+          onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
+        />
+        <button onClick={() => loadDashboard(filters)}>Apply Filters</button>
+      </section>
+
+      {loadingSummary && <p>Loading live backend data...</p>}
+      {summaryError && (
+        <p style={{ color: "crimson" }}>
+          Backend connect nahi hua ({summaryError}). Partner ka FastAPI URL check karein.
+        </p>
+      )}
+
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        <div><strong>Total Rentals:</strong> {kpis.total_rentals ?? "—"}</div>
+        <div><strong>Avg / Hour:</strong> {kpis.avg_per_hour ?? "—"}</div>
+        <div><strong>Peak Period:</strong> {kpis.peak_period ?? "—"}</div>
+        <div><strong>Date Range:</strong> {kpis.date_range ?? "—"}</div>
+      </section>
+
+      <section style={{ height: 300, marginBottom: 28 }}>
+        <h2>Demand Trend (Recharts)</h2>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={series}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="label" />
+            <YAxis />
+            <Tooltip />
+            <Bar dataKey="rentals" />
+          </BarChart>
+        </ResponsiveContainer>
+      </section>
+
+      <section style={{ marginBottom: 28 }}>
+        <h2>Records</h2>
+        <table border="1" cellPadding="6" cellSpacing="0" width="100%">
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Weather</th>
+              <th>Rentals</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, 10).map((r, i) => (
+              <tr key={i}>
+                <td>{r.period ?? r.label ?? "-"}</td>
+                <td>{r.weather ?? "-"}</td>
+                <td>{r.rentals ?? r.cnt ?? "-"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section style={{ marginBottom: 28, padding: 16, border: "1px solid #ccc" }}>
+        <h2>Scenario Simulator</h2>
+        <p style={{ fontStyle: "italic" }}>
+          Model estimate, not a live operational forecast.
+        </p>
+        <form onSubmit={handlePredict} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <label>
+            Hour:{" "}
+            <input
+              type="number"
+              min="0"
+              max="23"
+              value={simInput.hr}
+              onChange={(e) => setSimInput({ ...simInput, hr: e.target.value })}
+            />
+          </label>
+          <label>
+            Temp:{" "}
+            <input
+              type="number"
+              step="0.01"
+              value={simInput.temp}
+              onChange={(e) => setSimInput({ ...simInput, temp: e.target.value })}
+            />
+          </label>
+          <label>
+            Workingday:{" "}
+            <select
+              value={simInput.workingday}
+              onChange={(e) => setSimInput({ ...simInput, workingday: e.target.value })}
+            >
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </label>
+          <button type="submit">Predict</button>
+        </form>
+        {simError && <p style={{ color: "crimson" }}>{simError}</p>}
+        {prediction && (
+          <p>
+            <strong>Estimated Rentals:</strong>{" "}
+            {prediction.predicted_rentals ?? prediction.prediction ?? JSON.stringify(prediction)}
+          </p>
+        )}
+      </section>
+
+      <section style={{ padding: 16, border: "1px solid #ccc" }}>
+        <h2>RAG Assistant</h2>
+        <form onSubmit={handleChat} style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <input
+            type="text"
+            placeholder="Ask about CampusCycle patterns..."
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            style={{ flex: 1 }}
+          />
+          <button type="submit">Ask</button>
+        </form>
+        {chatError && <p style={{ color: "crimson" }}>{chatError}</p>}
+        {chatReply && (
+          <div>
+            <p><strong>Answer:</strong> {chatReply.answer}</p>
+            {Array.isArray(chatReply.sources) && chatReply.sources.length > 0 && (
+              <ul>
+                {chatReply.sources.map((src, i) => (
+                  <li key={i}>
+                    <strong>{src.title || src.source || `Source ${i + 1}`}:</strong>{" "}
+                    {src.snippet || src.text || ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
