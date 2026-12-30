@@ -1,37 +1,43 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-function buildQuery(filters = {}) {
-  const params = new URLSearchParams();
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value !== "" && value !== null && value !== undefined) {
-      params.set(key, String(value));
-    }
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://campuscycle-ids-b5561.containers.snapdeploy.app";
+
+async function request(path, body) {
+  const res = await fetch(`${BASE_URL}${path}`, body && {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
-  return params.toString();
+  if (!res.ok) throw new Error(`Request error: ${res.status}`);
+  return res.json();
 }
 
 export async function fetchSummary(filters = {}) {
-  const qs = buildQuery(filters);
-  const res = await fetch(`${BASE_URL}/analytics/summary${qs ? `?${qs}` : ""}`);
-  if (!res.ok) throw new Error(`Summary error: ${res.status}`);
-  return res.json();
+  const params = new URLSearchParams();
+  ["season", "workingday"].forEach((k) => filters[k] && params.set(k, filters[k]));
+  const data = await request(`/summary?${params}`);
+  const series = data.hourly.map((h) => ({ label: `${h.hour}:00`, rentals: h.average }));
+  return {
+    kpis: {
+      total_rentals: data.total_rentals,
+      avg_per_hour: data.average_per_hour,
+      peak_period: data.peak_hour === null ? null : `${data.peak_hour}:00`,
+    },
+    series,
+    records: series,
+  };
 }
 
-export async function predictDemand(payload) {
-  const res = await fetch(`${BASE_URL}/predict`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+export function predictDemand(p) {
+  const day = p.workingday ? "2012-06-15" : "2012-06-16";
+  return request("/predict", {
+    when: `${day}T${String(p.hr).padStart(2, "0")}:00:00`,
+    weather: 1,
+    temp: p.temp,
+    humidity: p.hum * 100,
+    windspeed: 10,
   });
-  if (!res.ok) throw new Error(`Predict error: ${res.status}`);
-  return res.json();
 }
 
 export async function askAssistant(question) {
-  const res = await fetch(`${BASE_URL}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-  if (!res.ok) throw new Error(`Chat error: ${res.status}`);
-  return res.json();
+  const data = await request("/chat", { question });
+  return { ...data, sources: data.sources.map((s) => ({ title: s })) };
 }

@@ -26,7 +26,7 @@ export default function App() {
 
   const [simInput, setSimInput] = useState({
     hr: 8,
-    temp: 0.5,
+    temp: 28,
     hum: 0.6,
     windspeed: 0.2,
     workingday: 1,
