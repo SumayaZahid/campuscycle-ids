@@ -12,7 +12,7 @@ class Question(BaseModel):
 @router.post("/chat")
 def chat(data: Question):
     if any(p in data.question.lower() for p in NUMBER_PHRASES):
-        s = summary()
+        s = summary(year=None, season=None, weather=None, workingday=None)
         answer = (f"For the whole training dataset: total rentals are {s['total_rentals']:,}, "
                   f"the average is {s['average_per_hour']} per hour, "
                   f"and the peak hour is {s['peak_hour']}:00.")
