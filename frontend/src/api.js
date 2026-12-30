@@ -22,7 +22,7 @@ export async function fetchSummary(filters = {}) {
       peak_period: data.peak_hour === null ? null : `${data.peak_hour}:00`,
     },
     series,
-    records: series,
+        records: data.records,
   };
 }
 

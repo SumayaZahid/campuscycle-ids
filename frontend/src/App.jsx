@@ -164,7 +164,7 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {rows.slice(0, 10).map((r, i) => (
+            {rows.map((r, i) => (
               <tr key={i}>
                 <td>{r.period ?? r.label ?? "-"}</td>
                 <td>{r.weather ?? "-"}</td>
