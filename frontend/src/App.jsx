@@ -129,7 +129,7 @@ export default function App() {
       {loadingSummary && <p>Loading live backend data...</p>}
       {summaryError && (
         <p style={{ color: "crimson" }}>
-          Backend connect nahi hua ({summaryError}). Partner ka FastAPI URL check karein.
+          Could not connect to the backend ({summaryError}). Check VITE_API_BASE_URL and make sure the FastAPI server is running.
         </p>
       )}
 
