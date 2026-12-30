@@ -7,7 +7,7 @@ from analytics_api import router as analytics_router
 app = FastAPI(title="CampusCycle API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+        allow_origins=["http://localhost:5173", "https://campuscycle-ids.vercel.app"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
