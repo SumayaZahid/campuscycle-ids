@@ -1,4 +1,4 @@
-# CampusCycle: Bicycle Demand Intelligence
+﻿# CampusCycle: Bicycle Demand Intelligence
 
 Explores how time, weather and season affect bike rentals, predicts hourly demand,
 and answers mobility questions with cited sources.
@@ -37,7 +37,7 @@ React (Vercel) → FastAPI (/summary, /predict, /chat) → model, summary data, 
 
 ## Links
 - Dashboard: https://campuscycle-ids.vercel.app
-- Backend: TODO
+- Backend: https://campuscycle-ids-back.vercel.app
 
 ## Screenshots
 TODO
