@@ -89,7 +89,12 @@ export default function App() {
   const kpis = summary?.kpis || {};
   const series = summary?.series || [];
   const rows = summary?.records || [];
-
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const shown = rows.filter((r) =>
+    `${r.period} ${r.weather}`.toLowerCase().includes(search.toLowerCase()));
+  if (sortBy === "high") shown.sort((a, b) => b.rentals - a.rentals);
+  if (sortBy === "low") shown.sort((a, b) => a.rentals - b.rentals);
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
       <h1>CampusCycle Dashboard</h1>
@@ -157,6 +162,13 @@ export default function App() {
 
       <section style={{ marginBottom: 28 }}>
         <h2>Records</h2>
+                <input placeholder="Search hour or weather..." value={search}
+          onChange={(e) => setSearch(e.target.value)} />{" "}
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="">Sort by time</option>
+          <option value="high">Rentals: high to low</option>
+          <option value="low">Rentals: low to high</option>
+        </select>
         <table border="1" cellPadding="6" cellSpacing="0" width="100%">
           <thead>
             <tr>
@@ -166,7 +178,7 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
+            {shown.map((r, i) => (
               <tr key={i}>
                 <td>{r.period ?? r.label ?? "-"}</td>
                 <td>{r.weather ?? "-"}</td>
