@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-dotenv
+pandas
+scikit-learn==1.10.0
+joblib
+pypdf
+faiss-cpu
+langchain-community
+langchain-text-splitters
+langchain-google-genai
