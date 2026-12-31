@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { fetchSummary, predictDemand, askAssistant } from "./api";
 import "./App.css";
+import Charts from "./Charts";
 
 export default function App() {
   const [filters, setFilters] = useState({
@@ -120,6 +121,17 @@ export default function App() {
           <option value="0">Weekend / Holiday</option>
         </select>
 
+        <select
+          value={filters.weather}
+          onChange={(e) => setFilters({ ...filters, weather: e.target.value })}
+        >
+          <option value="">All Weather</option>
+          <option value="1">Clear</option>
+          <option value="2">Mist/Cloudy</option>
+          <option value="3">Light rain/snow</option>
+          <option value="4">Heavy rain/snow</option>
+        </select>
+
         <input
           type="date"
           value={filters.start_date}
@@ -155,10 +167,12 @@ export default function App() {
             <XAxis dataKey="label" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="rentals" />
+            <Bar dataKey="rentals" fill="#8884d8" />
           </BarChart>
         </ResponsiveContainer>
       </section>
+
+      <Charts data={summary} />
 
       <section style={{ marginBottom: 28 }}>
         <h2>Records</h2>
