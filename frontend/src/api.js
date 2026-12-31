@@ -12,7 +12,7 @@ async function request(path, body) {
 
 export async function fetchSummary(filters = {}) {
   const params = new URLSearchParams();
-  ["season", "workingday", "start_date", "end_date"].forEach((k) => filters[k] && params.set(k, filters[k]));
+  ["season", "weather", "workingday", "start_date", "end_date"].forEach((k) => filters[k] && params.set(k, filters[k]));
   const data = await request(`/summary?${params}`);
   const series = data.hourly.map((h) => ({ label: `${h.hour}:00`, rentals: h.average }));
   return {
@@ -24,6 +24,10 @@ export async function fetchSummary(filters = {}) {
     },
     series,
     records: data.records,
+    monthly: data.monthly,
+    day_type: data.day_type,
+    weather_impact: data.weather_impact,
+    heatmap: data.heatmap,
   };
 }
 
