@@ -27,7 +27,8 @@ export default function App() {
   const [simInput, setSimInput] = useState({
     hr: 8,
     temp: 28,
-    hum: 0.6,
+       hum: 60,
+    weather: 1,
     windspeed: 0.2,
     workingday: 1,
   });
@@ -63,6 +64,7 @@ export default function App() {
         hr: Number(simInput.hr),
         temp: Number(simInput.temp),
         hum: Number(simInput.hum),
+        weather: Number(simInput.weather),
         windspeed: Number(simInput.windspeed),
         workingday: Number(simInput.workingday),
       });
@@ -87,7 +89,12 @@ export default function App() {
   const kpis = summary?.kpis || {};
   const series = summary?.series || [];
   const rows = summary?.records || [];
-
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("");
+  const shown = rows.filter((r) =>
+    `${r.period} ${r.weather}`.toLowerCase().includes(search.toLowerCase()));
+  if (sortBy === "high") shown.sort((a, b) => b.rentals - a.rentals);
+  if (sortBy === "low") shown.sort((a, b) => a.rentals - b.rentals);
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
       <h1>CampusCycle Dashboard</h1>
@@ -155,6 +162,13 @@ export default function App() {
 
       <section style={{ marginBottom: 28 }}>
         <h2>Records</h2>
+                <input placeholder="Search hour or weather..." value={search}
+          onChange={(e) => setSearch(e.target.value)} />{" "}
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="">Sort by time</option>
+          <option value="high">Rentals: high to low</option>
+          <option value="low">Rentals: low to high</option>
+        </select>
         <table border="1" cellPadding="6" cellSpacing="0" width="100%">
           <thead>
             <tr>
@@ -164,7 +178,7 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
+            {shown.map((r, i) => (
               <tr key={i}>
                 <td>{r.period ?? r.label ?? "-"}</td>
                 <td>{r.weather ?? "-"}</td>
@@ -208,6 +222,21 @@ export default function App() {
             >
               <option value="1">Yes</option>
               <option value="0">No</option>
+            </select>
+          </label>
+                    <label>
+            Humidity %:{" "}
+            <input type="number" min="0" max="100" value={simInput.hum}
+              onChange={(e) => setSimInput({ ...simInput, hum: e.target.value })} />
+          </label>
+          <label>
+            Weather:{" "}
+            <select value={simInput.weather}
+              onChange={(e) => setSimInput({ ...simInput, weather: e.target.value })}>
+              <option value="1">Clear</option>
+              <option value="2">Mist/Cloudy</option>
+              <option value="3">Light rain/snow</option>
+              <option value="4">Heavy rain/snow</option>
             </select>
           </label>
           <button type="submit">Predict</button>
