@@ -12,7 +12,7 @@ async function request(path, body) {
 
 export async function fetchSummary(filters = {}) {
   const params = new URLSearchParams();
-  ["season", "workingday"].forEach((k) => filters[k] && params.set(k, filters[k]));
+  ["season", "workingday", "start_date", "end_date"].forEach((k) => filters[k] && params.set(k, filters[k]));
   const data = await request(`/summary?${params}`);
   const series = data.hourly.map((h) => ({ label: `${h.hour}:00`, rentals: h.average }));
   return {
@@ -20,9 +20,10 @@ export async function fetchSummary(filters = {}) {
       total_rentals: data.total_rentals,
       avg_per_hour: data.average_per_hour,
       peak_period: data.peak_hour === null ? null : `${data.peak_hour}:00`,
+      date_range: data.date_range,
     },
     series,
-        records: data.records,
+    records: data.records,
   };
 }
 
@@ -30,9 +31,9 @@ export function predictDemand(p) {
   const day = p.workingday ? "2012-06-15" : "2012-06-16";
   return request("/predict", {
     when: `${day}T${String(p.hr).padStart(2, "0")}:00:00`,
-    weather: 1,
+    weather: p.weather,
     temp: p.temp,
-    humidity: p.hum * 100,
+    humidity: p.hum,
     windspeed: 10,
   });
 }

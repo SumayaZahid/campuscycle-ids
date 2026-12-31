@@ -27,7 +27,8 @@ export default function App() {
   const [simInput, setSimInput] = useState({
     hr: 8,
     temp: 28,
-    hum: 0.6,
+       hum: 60,
+    weather: 1,
     windspeed: 0.2,
     workingday: 1,
   });
@@ -63,6 +64,7 @@ export default function App() {
         hr: Number(simInput.hr),
         temp: Number(simInput.temp),
         hum: Number(simInput.hum),
+        weather: Number(simInput.weather),
         windspeed: Number(simInput.windspeed),
         workingday: Number(simInput.workingday),
       });
@@ -208,6 +210,21 @@ export default function App() {
             >
               <option value="1">Yes</option>
               <option value="0">No</option>
+            </select>
+          </label>
+                    <label>
+            Humidity %:{" "}
+            <input type="number" min="0" max="100" value={simInput.hum}
+              onChange={(e) => setSimInput({ ...simInput, hum: e.target.value })} />
+          </label>
+          <label>
+            Weather:{" "}
+            <select value={simInput.weather}
+              onChange={(e) => setSimInput({ ...simInput, weather: e.target.value })}>
+              <option value="1">Clear</option>
+              <option value="2">Mist/Cloudy</option>
+              <option value="3">Light rain/snow</option>
+              <option value="4">Heavy rain/snow</option>
             </select>
           </label>
           <button type="submit">Predict</button>
