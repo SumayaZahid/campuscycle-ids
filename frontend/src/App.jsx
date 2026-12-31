@@ -12,7 +12,10 @@ import { fetchSummary, predictDemand, askAssistant } from "./api";
 import "./App.css";
 import Charts from "./Charts";
 
+const TABS = ["Overview", "Explore Data", "EDA & Insights", "Predictions", "AI Assistant", "About"];
+
 export default function App() {
+  const [tab, setTab] = useState("Overview");
   const [filters, setFilters] = useState({
     season: "",
     weather: "",
@@ -100,6 +103,17 @@ export default function App() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
       <h1>CampusCycle Dashboard</h1>
 
+      <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 20 }}>
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)}
+            style={{ padding: "8px 14px", cursor: "pointer", borderRadius: 6, border: "1px solid #8884d8",
+              background: tab === t ? "#8884d8" : "transparent", color: tab === t ? "#fff" : "inherit" }}>
+            {t}
+          </button>
+        ))}
+      </nav>
+
+      {["Overview", "Explore Data", "EDA & Insights"].includes(tab) && (
       <section style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
         <select
           value={filters.season}
@@ -144,6 +158,7 @@ export default function App() {
         />
         <button onClick={() => loadDashboard(filters)}>Apply Filters</button>
       </section>
+      )}
 
       {loadingSummary && <p>Loading live backend data...</p>}
       {summaryError && (
@@ -152,13 +167,16 @@ export default function App() {
         </p>
       )}
 
+      {["Overview", "Explore Data", "EDA & Insights"].includes(tab) && (
       <section style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
         <div><strong>Total Rentals:</strong> {kpis.total_rentals ?? "—"}</div>
         <div><strong>Avg / Hour:</strong> {kpis.avg_per_hour ?? "—"}</div>
         <div><strong>Peak Period:</strong> {kpis.peak_period ?? "—"}</div>
         <div><strong>Date Range:</strong> {kpis.date_range ?? "—"}</div>
       </section>
+      )}
 
+      {tab === "Overview" && (
       <section style={{ height: 300, marginBottom: 28 }}>
         <h2>Demand Trend (Recharts)</h2>
         <ResponsiveContainer width="100%" height="100%">
@@ -171,9 +189,21 @@ export default function App() {
           </BarChart>
         </ResponsiveContainer>
       </section>
+      )}
 
-      <Charts data={summary} />
+      {tab === "EDA & Insights" && (
+        <div>
+          <h2>Key Findings (full dataset)</h2>
+          <ul style={{ textAlign: "left" }}>
+            <li>Weekdays have sharp peaks around 8 AM and 5 PM, which suggests commuting.</li>
+            <li>Weekends rise around midday and stay busy in the afternoon.</li>
+            <li>Clear weather has a higher average demand than mist or light rain.</li>
+          </ul>
+          <Charts data={summary} />
+        </div>
+      )}
 
+      {tab === "Explore Data" && (
       <section style={{ marginBottom: 28 }}>
         <h2>Records</h2>
                 <input placeholder="Search hour or weather..." value={search}
@@ -202,7 +232,9 @@ export default function App() {
           </tbody>
         </table>
       </section>
+      )}
 
+      {tab === "Predictions" && (
       <section style={{ marginBottom: 28, padding: 16, border: "1px solid #ccc" }}>
         <h2>Scenario Simulator</h2>
         <p style={{ fontStyle: "italic" }}>
@@ -263,7 +295,9 @@ export default function App() {
           </p>
         )}
       </section>
+      )}
 
+      {tab === "AI Assistant" && (
       <section style={{ padding: 16, border: "1px solid #ccc" }}>
         <h2>RAG Assistant</h2>
         <form onSubmit={handleChat} style={{ display: "flex", gap: 8, marginBottom: 12 }}>
@@ -293,6 +327,23 @@ export default function App() {
           </div>
         )}
       </section>
+      )}
+      {tab === "About" && (
+        <section style={{ textAlign: "left" }}>
+          <h2>About and Methodology</h2>
+          <p><strong>Dataset:</strong> Kaggle Bike Sharing Demand, hourly records from 2011 and 2012.</p>
+          <p><strong>Model:</strong> Linear Regression with time, calendar and weather features,
+            tested on a chronological 80/20 split.</p>
+          <p><strong>Assistant:</strong> Retrieval-Augmented Generation with LangChain, FAISS and Gemini.
+            Answers from documents list their sources.</p>
+          <h3>Limitations</h3>
+          <ul>
+            <li>The training file covers only days 1 to 19 of each month.</li>
+            <li>The linear model overestimates night-time demand.</li>
+            <li>Predictions are estimates, not a live forecast.</li>
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
