@@ -46,3 +46,7 @@ export async function askAssistant(question) {
   const data = await request("/chat", { question });
   return { ...data, sources: data.sources.map((s) => ({ title: s })) };
 }
+
+export function fetchMetrics() {
+  return request("/metrics");
+}

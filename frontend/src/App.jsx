@@ -11,6 +11,7 @@ import {
 import { fetchSummary, predictDemand, askAssistant } from "./api";
 import "./App.css";
 import Charts from "./Charts";
+import Metrics from "./Metrics";
 
 const TABS = ["Overview", "Explore Data", "EDA & Insights", "Predictions", "AI Assistant", "About"];
 
@@ -356,6 +357,8 @@ export default function App() {
         )}
       </section>
       )}
+
+      {tab === "Predictions" && <Metrics />}
 
       {tab === "AI Assistant" && (
       <section className="panel">

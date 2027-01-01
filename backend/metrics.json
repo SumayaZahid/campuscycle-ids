@@ -1,0 +1,4 @@
+{"split": "Chronological 80/20",
+ "models": [
+  {"name": "Linear Regression", "mae": 98.42, "rmse": 131.17, "r2": 0.6366},
+  {"name": "Baseline (hourly average)", "mae": 110.29, "rmse": 163.29, "r2": 0.4368}]}
