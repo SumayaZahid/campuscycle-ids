@@ -8,7 +8,7 @@ const HOURS = [...Array(24).keys()];
 
 function Card({ title, children }) {
   return (
-    <section style={{ marginBottom: 32 }}>
+    <section className="panel">
       <h2>{title}</h2>
       <ResponsiveContainer width="100%" height={260}>{children}</ResponsiveContainer>
     </section>
@@ -23,7 +23,7 @@ function SimpleBar({ title, data, xKey }) {
         <XAxis dataKey={xKey} />
         <YAxis />
         <Tooltip />
-        <Bar dataKey="average" name="Average rentals per hour" fill="#8884d8" />
+        <Bar dataKey="average" name="Average rentals per hour" fill="#5ee0b5" />
       </BarChart>
     </Card>
   );
@@ -35,7 +35,7 @@ export default function Charts({ data }) {
   const cells = new Map(data.heatmap.map((c) => [`${c.day}-${c.hour}`, c.average]));
 
   return (
-    <div style={{ marginTop: 56 }}>
+    <div>
       <SimpleBar title="Monthly Demand" data={data.monthly} xKey="month" />
 
       <Card title="Weekday vs Weekend">
@@ -45,14 +45,14 @@ export default function Charts({ data }) {
           <YAxis />
           <Tooltip />
           <Legend />
-          <Line dataKey="weekday" name="Weekday" stroke="#8884d8" dot={false} />
-          <Line dataKey="weekend" name="Weekend" stroke="#ff9f40" dot={false} />
+          <Line dataKey="weekday" name="Weekday" stroke="#5ee0b5" dot={false} />
+          <Line dataKey="weekend" name="Weekend" stroke="#ffc247" dot={false} />
         </LineChart>
       </Card>
 
       <SimpleBar title="Weather Impact" data={data.weather_impact} xKey="weather" />
 
-      <section style={{ marginBottom: 32 }}>
+      <section className="panel">
         <h2>Demand Heatmap (Day and Hour)</h2>
         <p>Darker cells mean more rentals. Hover over a cell to see the average.</p>
         <div style={{ overflowX: "auto" }}>
@@ -74,10 +74,10 @@ export default function Charts({ data }) {
                         title={value === undefined ? "No data" : `${name} ${h}:00: ${value}`}
                         style={{
                           height: 22,
-                          border: "1px solid #555",
+                          border: "2px solid #12343a",
                           background: value === undefined
                             ? "transparent"
-                            : `rgba(136, 132, 216, ${0.08 + 0.92 * (value / max)})`,
+                            : `rgba(94, 224, 181, ${0.08 + 0.92 * (value / max)})`,
                         }} />
                     );
                   })}
