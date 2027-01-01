@@ -100,21 +100,31 @@ export default function App() {
   if (sortBy === "high") shown.sort((a, b) => b.rentals - a.rentals);
   if (sortBy === "low") shown.sort((a, b) => a.rentals - b.rentals);
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
-      <h1>CampusCycle Dashboard</h1>
+    <div className="app">
+      <header className="hero">
+        <svg className="bike" viewBox="0 0 120 70" aria-hidden="true">
+          <g fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+            <circle className="wheel" cx="24" cy="46" r="20" />
+            <circle className="wheel" cx="96" cy="46" r="20" />
+            <path d="M24 46 46 20H80L60 46ZM46 20 60 46M96 46 76 10H66M40 14H54" />
+          </g>
+        </svg>
+        <div>
+          <h1>CampusCycle</h1>
+          <p>See when campus riders need bikes, and why.</p>
+        </div>
+      </header>
 
-      <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 20 }}>
+      <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)}
-            style={{ padding: "8px 14px", cursor: "pointer", borderRadius: 6, border: "1px solid #8884d8",
-              background: tab === t ? "#8884d8" : "transparent", color: tab === t ? "#fff" : "inherit" }}>
+          <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? "page" : undefined}>
             {t}
           </button>
         ))}
       </nav>
 
       {["Overview", "Explore Data", "EDA & Insights"].includes(tab) && (
-      <section style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
+      <section className="filters">
         <select
           value={filters.season}
           onChange={(e) => setFilters({ ...filters, season: e.target.value })}
@@ -168,7 +178,7 @@ export default function App() {
       )}
 
       {["Overview", "Explore Data", "EDA & Insights"].includes(tab) && (
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+      <section className="kpis">
         <div><strong>Total Rentals:</strong> {kpis.total_rentals ?? "—"}</div>
         <div><strong>Avg / Hour:</strong> {kpis.avg_per_hour ?? "—"}</div>
         <div><strong>Peak Period:</strong> {kpis.peak_period ?? "—"}</div>
@@ -177,15 +187,15 @@ export default function App() {
       )}
 
       {tab === "Overview" && (
-      <section style={{ height: 300, marginBottom: 28 }}>
-        <h2>Demand Trend (Recharts)</h2>
+      <section className="panel trend">
+        <h2>Demand by hour</h2>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={series}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="label" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="rentals" fill="#8884d8" />
+            <Bar dataKey="rentals" fill="#5ee0b5" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </section>
@@ -194,7 +204,7 @@ export default function App() {
       {tab === "EDA & Insights" && (
         <div>
           <h2>Key Findings (full dataset)</h2>
-          <ul style={{ textAlign: "left" }}>
+          <ul>
             <li>Weekdays have sharp peaks around 8 AM and 5 PM, which suggests commuting.</li>
             <li>Weekends rise around midday and stay busy in the afternoon.</li>
             <li>Clear weather has a higher average demand than mist or light rain.</li>
@@ -204,7 +214,7 @@ export default function App() {
       )}
 
       {tab === "Explore Data" && (
-      <section style={{ marginBottom: 28 }}>
+      <section className="panel">
         <h2>Records</h2>
                 <input placeholder="Search hour or weather..." value={search}
           onChange={(e) => setSearch(e.target.value)} />{" "}
@@ -213,7 +223,7 @@ export default function App() {
           <option value="high">Rentals: high to low</option>
           <option value="low">Rentals: low to high</option>
         </select>
-        <table border="1" cellPadding="6" cellSpacing="0" width="100%">
+        <table>
           <thead>
             <tr>
               <th>Period</th>
@@ -235,7 +245,7 @@ export default function App() {
       )}
 
       {tab === "Predictions" && (
-      <section style={{ marginBottom: 28, padding: 16, border: "1px solid #ccc" }}>
+      <section className="panel">
         <h2>Scenario Simulator</h2>
         <p style={{ fontStyle: "italic" }}>
           Model estimate, not a live operational forecast.
@@ -298,7 +308,7 @@ export default function App() {
       )}
 
       {tab === "AI Assistant" && (
-      <section style={{ padding: 16, border: "1px solid #ccc" }}>
+      <section className="panel">
         <h2>RAG Assistant</h2>
         <form onSubmit={handleChat} style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <input
@@ -313,12 +323,12 @@ export default function App() {
         {chatError && <p style={{ color: "crimson" }}>{chatError}</p>}
         {chatReply && (
           <div>
-            <p><strong>Answer:</strong> {chatReply.answer}</p>
+            <p className="answer">{chatReply.answer.replace(/\*\*/g, "")}</p>
             {Array.isArray(chatReply.sources) && chatReply.sources.length > 0 && (
               <ul>
                 {chatReply.sources.map((src, i) => (
                   <li key={i}>
-                    <strong>{src.title || src.source || `Source ${i + 1}`}:</strong>{" "}
+                    {src.title || src.source || `Source ${i + 1}`}{" "}
                     {src.snippet || src.text || ""}
                   </li>
                 ))}
@@ -329,7 +339,7 @@ export default function App() {
       </section>
       )}
       {tab === "About" && (
-        <section style={{ textAlign: "left" }}>
+        <section className="panel">
           <h2>About and Methodology</h2>
           <p><strong>Dataset:</strong> Kaggle Bike Sharing Demand, hourly records from 2011 and 2012.</p>
           <p><strong>Model:</strong> Linear Regression with time, calendar and weather features,
