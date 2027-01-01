@@ -49,11 +49,12 @@ export default function App() {
     temp: 28,
        hum: 60,
     weather: 1,
-    windspeed: 0.2,
-    workingday: 1,
+    date: "2012-06-15",
+    holiday: 0,
   });
   const [prediction, setPrediction] = useState(null);
   const [simError, setSimError] = useState("");
+  const [scenarios, setScenarios] = useState([]);
 
   const [question, setQuestion] = useState("");
   const [chatReply, setChatReply] = useState(null);
@@ -80,15 +81,17 @@ export default function App() {
     e.preventDefault();
     setSimError("");
     try {
-      const data = await predictDemand({
+      const input = {
+        date: simInput.date,
         hr: Number(simInput.hr),
         temp: Number(simInput.temp),
         hum: Number(simInput.hum),
         weather: Number(simInput.weather),
-        windspeed: Number(simInput.windspeed),
-        workingday: Number(simInput.workingday),
-      });
+        holiday: Number(simInput.holiday),
+      };
+      const data = await predictDemand(input);
       setPrediction(data);
+      setScenarios((old) => [...old, { ...input, rentals: data.predicted_rentals }].slice(-5));
     } catch (err) {
       setSimError(err.message);
     }
@@ -279,7 +282,7 @@ export default function App() {
             />
           </label>
           <label>
-            Temp:{" "}
+            Temperature °C:{" "}
             <input
               type="number"
               step="0.01"
@@ -288,13 +291,16 @@ export default function App() {
             />
           </label>
           <label>
-            Workingday:{" "}
-            <select
-              value={simInput.workingday}
-              onChange={(e) => setSimInput({ ...simInput, workingday: e.target.value })}
-            >
-              <option value="1">Yes</option>
+            Date:{" "}
+            <input type="date" required value={simInput.date}
+              onChange={(e) => setSimInput({ ...simInput, date: e.target.value })} />
+          </label>
+          <label>
+            Holiday:{" "}
+            <select value={simInput.holiday}
+              onChange={(e) => setSimInput({ ...simInput, holiday: e.target.value })}>
               <option value="0">No</option>
+              <option value="1">Yes</option>
             </select>
           </label>
                     <label>
@@ -320,6 +326,33 @@ export default function App() {
             <strong>Estimated Rentals:</strong>{" "}
             {prediction.predicted_rentals ?? prediction.prediction ?? JSON.stringify(prediction)}
           </p>
+        )}
+        {scenarios.length > 0 && (
+          <>
+            <h3>Compare scenarios</h3>
+            <p className="hint">Change an input and press Predict again. The last five results are compared with the first one shown.</p>
+            <div style={{ overflowX: "auto" }}>
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Hour</th><th>°C</th><th>Humidity</th><th>Weather</th><th>Holiday</th><th>Rentals</th><th>Difference</th></tr>
+                </thead>
+                <tbody>
+                  {scenarios.map((r, i) => {
+                    const diff = r.rentals - scenarios[0].rentals;
+                    return (
+                      <tr key={i}>
+                        <td>{r.date}</td><td>{r.hr}:00</td><td>{r.temp}</td><td>{r.hum}%</td>
+                        <td>{["Clear", "Mist/Cloudy", "Light rain/snow", "Heavy rain/snow"][r.weather - 1]}</td>
+                        <td>{r.holiday ? "Yes" : "No"}</td><td>{r.rentals}</td>
+                        <td>{i === 0 ? "Base" : diff > 0 ? `+${diff}` : diff}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <button type="button" onClick={() => setScenarios([])}>Clear comparison</button>
+          </>
         )}
       </section>
       )}
