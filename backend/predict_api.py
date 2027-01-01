@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from pathlib import Path
 import joblib
@@ -33,3 +34,7 @@ def predict(s: Scenario):
     value = joblib.load(MODEL_PATH).predict(row)[0]
     return {"predicted_rentals": max(0, round(float(value))),
                        "note": "This is a model estimate, not a live forecast"}
+
+@router.get("/metrics")
+def metrics():
+    return json.loads((Path(__file__).parent / "metrics.json").read_text(encoding="utf-8"))
