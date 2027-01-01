@@ -14,6 +14,22 @@ import Charts from "./Charts";
 
 const TABS = ["Overview", "Explore Data", "EDA & Insights", "Predictions", "AI Assistant", "About"];
 
+const TAB_INFO = {
+  "Overview": "The big picture: total rentals, average demand per hour and the busiest hour. Use the filters to narrow the data by season, day type, weather or date.",
+  "Explore Data": "Average rentals for each hour and weather condition. Search for an hour or a weather type, or sort to find the busiest and quietest times.",
+  "EDA & Insights": "Patterns found in the data: demand by month, weekdays against weekends, the effect of weather and a day-by-hour heatmap.",
+  "Predictions": "Describe a scenario (hour, temperature, humidity and weather) to get the model's estimate of rentals. It is an estimate, not a live forecast.",
+  "AI Assistant": "Ask questions about what affects bike demand. Answers come from research documents and list their sources.",
+  "About": "Where the data comes from, how the model and assistant work, and what their limits are.",
+};
+
+const EXAMPLES = [
+  "How does weather affect bike demand?",
+  "What factors influence bike-sharing ridership?",
+  "How can a campus start a bike share program?",
+  "What is the total number of rentals?",
+];
+
 export default function App() {
   const [tab, setTab] = useState("Overview");
   const [filters, setFilters] = useState({
@@ -122,6 +138,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <p className="tab-info">{TAB_INFO[tab]}</p>
 
       {["Overview", "Explore Data", "EDA & Insights"].includes(tab) && (
       <section className="filters">
@@ -320,6 +337,12 @@ export default function App() {
           />
           <button type="submit">Ask</button>
         </form>
+        <p className="hint">Try one of these, then press Ask:</p>
+        <div className="examples">
+          {EXAMPLES.map((q) => (
+            <button key={q} type="button" onClick={() => setQuestion(q)}>{q}</button>
+          ))}
+        </div>
         {chatError && <p style={{ color: "crimson" }}>{chatError}</p>}
         {chatReply && (
           <div>

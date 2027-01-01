@@ -37,3 +37,8 @@ li { margin-bottom:6px; }
 .recharts-cartesian-grid line { stroke:var(--line); }
 .recharts-default-tooltip { background:var(--bg) !important; border-color:var(--line) !important; border-radius:8px; }
 .recharts-tooltip-cursor { fill:rgba(255,255,255,.07); }
+.tab-info { color:var(--muted); max-width:75ch; margin:0 0 20px; }
+.hint { color:var(--muted); margin:0 0 8px; }
+.examples { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.examples button { border-radius:999px; font-size:14px; }
+.examples button:hover { border-color:var(--mint); }
