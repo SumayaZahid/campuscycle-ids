@@ -32,13 +32,13 @@ export async function fetchSummary(filters = {}) {
 }
 
 export function predictDemand(p) {
-  const day = p.workingday ? "2012-06-15" : "2012-06-16";
   return request("/predict", {
-    when: `${day}T${String(p.hr).padStart(2, "0")}:00:00`,
+    when: `${p.date}T${String(p.hr).padStart(2, "0")}:00:00`,
     weather: p.weather,
     temp: p.temp,
     humidity: p.hum,
     windspeed: 10,
+    holiday: p.holiday,
   });
 }
 
