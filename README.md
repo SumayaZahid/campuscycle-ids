@@ -1,5 +1,9 @@
 # CampusCycle: Bicycle Demand Intelligence
 
+**Team**
+- Dua Iman (BSDSF25A-035)
+- Sumaya Zahid (BSDSF25A-042)
+  
 A web application that shows how time, season and weather affect bike rentals, estimates
 hourly demand, and answers mobility questions with cited sources.
 
@@ -94,3 +98,4 @@ See [REPORT.md](REPORT.md).
 ![Prediction](screenshots/prediction1.png)
 ![Scenario comparison](screenshots/prediction2.png)
 ![AI assistant](screenshots/assistant.png)
+![About the model](screenshots/aboutmodel.png)
